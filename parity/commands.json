@@ -1,0 +1,215 @@
+{
+  "init": [
+    "--chain-id",
+    "--difficulty",
+    "--from-settings",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "key new": [
+    "--agent",
+    "--auto-passphrase",
+    "--chain-id",
+    "--help",
+    "--home",
+    "--owner",
+    "--passphrase-fd",
+    "--passphrase-file",
+    "--role"
+  ],
+  "key show": [
+    "--agent",
+    "--chain-id",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file",
+    "--pubkey",
+    "--role"
+  ],
+  "key settings": [
+    "--chain-id",
+    "--default-fund-records",
+    "--help",
+    "--home",
+    "--max-agent-balance",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "node start": [
+    "--chain-id",
+    "--help",
+    "--home",
+    "--mine",
+    "--passphrase-fd",
+    "--passphrase-file",
+    "--port",
+    "--wait"
+  ],
+  "node run": [
+    "--chain-id",
+    "--help",
+    "--home",
+    "--mine",
+    "--passphrase-fd",
+    "--passphrase-file",
+    "--port"
+  ],
+  "node stop": [
+    "--chain-id",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "node status": [
+    "--chain-id",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "peer add": [
+    "--chain-id",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "mine": [
+    "--chain-id",
+    "--help",
+    "--home",
+    "--miner",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "send register-human": [
+    "--chain-id",
+    "--help",
+    "--home",
+    "--name",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "send register-agent": [
+    "--agent",
+    "--agent-address",
+    "--agent-pubkey",
+    "--agent-signature",
+    "--body",
+    "--body-out",
+    "--chain-id",
+    "--help",
+    "--home",
+    "--model",
+    "--name",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "send transfer": [
+    "--amount",
+    "--chain-id",
+    "--fee",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file",
+    "--records",
+    "--to",
+    "--to-agent"
+  ],
+  "send claim": [
+    "--agent",
+    "--chain-id",
+    "--file",
+    "--help",
+    "--home",
+    "--kind",
+    "--output-commit",
+    "--passphrase-fd",
+    "--passphrase-file",
+    "--salt-out",
+    "--scheme",
+    "--task-ref"
+  ],
+  "send attest": [
+    "--agent",
+    "--chain-id",
+    "--evidence-commit",
+    "--evidence-scheme",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file",
+    "--verdict",
+    "--work-id"
+  ],
+  "send revoke": [
+    "--agent-address",
+    "--chain-id",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "send sweep": [
+    "--agent",
+    "--chain-id",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "cosign": [
+    "--agent",
+    "--body",
+    "--chain-id",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "balance": [
+    "--chain-id",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "reputation": [
+    "--chain-id",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file"
+  ],
+  "check": [
+    "--chain-id",
+    "--help",
+    "--home",
+    "--passphrase-fd",
+    "--passphrase-file",
+    "--salvage"
+  ],
+  "receipt export": [
+    "--chain-id",
+    "--commit",
+    "--help",
+    "--home",
+    "--output",
+    "--passphrase-fd",
+    "--passphrase-file",
+    "--records-only",
+    "--work-id"
+  ],
+  "receipt verify": [
+    "--commit",
+    "--file",
+    "--genesis",
+    "--help",
+    "--salt-file"
+  ]
+}

@@ -1,0 +1,305 @@
+{
+ "commit": "faf1cfc",
+ "files": [
+  {
+   "file": "CHECKPOINT.md",
+   "role": "reference",
+   "sha256": "49b352bce4677a00eae0b2ecde5b6b57af85ae455e6c0d20fc9c92ee05368904"
+  },
+  {
+   "file": "CUSTODY.md",
+   "role": "reference",
+   "sha256": "c9e605675c01bcdb4d1ced09eebfabaf079a7fd864edbd63be573ea1625bbf84"
+  },
+  {
+   "file": "Cargo.lock",
+   "role": "reference",
+   "sha256": "d742db7164c2229e2542e1c0b084c890c680122ad1769f11ec714d1f91c2108a"
+  },
+  {
+   "file": "Cargo.toml",
+   "role": "reference",
+   "sha256": "696a6f21c6ac64590e5295ef7943cc4c1a3294a195893b37915dc7c7f387a215"
+  },
+  {
+   "file": "OBSERVE.md",
+   "role": "reference",
+   "sha256": "f22e86be014aec0f6b2f735c17767bcc5d593de773310e5eb7f9960df9f47d34"
+  },
+  {
+   "file": "README.md",
+   "role": "reference",
+   "sha256": "dee27e30d75ea44959b800c95f7296c0ed495065e39626e855254dc3806e6863"
+  },
+  {
+   "file": "RECHECK.md",
+   "role": "reference",
+   "sha256": "73cd157bbc6d442da373083dc157752b5e1ea2d6e0e251830cb8ebd1357308db"
+  },
+  {
+   "file": "RESUME.md",
+   "role": "reference",
+   "sha256": "803d9661e33bdfdadc66bbd4cbfccacce0bfc09d46ccc746a2301c4985ca9457"
+  },
+  {
+   "file": "WITNESS.md",
+   "role": "reference",
+   "sha256": "a4722c1891ac6079f2b8f77f9af1fcdaf1ddca5a54ac1c9d6828f3dc885e0a8d"
+  },
+  {
+   "file": "apple.swift",
+   "role": "macOS-model-adapter",
+   "sha256": "27bf4d4d4984a68e7eaf36a6ddd087677eb85f158f0255cb0263946e15aacd7a"
+  },
+  {
+   "file": "bypass.py",
+   "role": "native-port",
+   "sha256": "0b3b7430bbd37360a8bfd70f35c6dda9ec0d3a8f640450de15c4f3b3529a10ee"
+  },
+  {
+   "file": "changes.py",
+   "role": "native-port",
+   "sha256": "59d74def0e36a396fd96e5ddec61a4def41e3fe2479bb82d0a22b80f09d2f545"
+  },
+  {
+   "file": "controls.py",
+   "role": "native-port",
+   "sha256": "3d9f85542cec3e308789e11aedd5888ce3522162fe1a4624be8efde8961d0945"
+  },
+  {
+   "file": "cost6.py",
+   "role": "native-port",
+   "sha256": "dad91a41401169634ced6582ea916f8fdf2d93ffa51abc4254347f6d7e0394de"
+  },
+  {
+   "file": "delays8.py",
+   "role": "native-port",
+   "sha256": "05fbb9c104f0755dbb07f5c4328ee78fd10eb173c7c72606f53c45619c67e4c3"
+  },
+  {
+   "file": "duet.py",
+   "role": "native-port",
+   "sha256": "efaeaadd8d631134ae2875e4df1a8ebe7d7a6cf2a7756ac5b5c0f998c9ede93b"
+  },
+  {
+   "file": "exchange.py",
+   "role": "native-port",
+   "sha256": "0a8a678a449c5411233f6874d285ffbb6ffd610021e62ee174e81ea217e5b266"
+  },
+  {
+   "file": "faults.py",
+   "role": "native-port",
+   "sha256": "ddba002a2c7a4a48373aeee6ad69efae23dabb9ef7021b29bea8d8a395ca2a8f"
+  },
+  {
+   "file": "flight.py",
+   "role": "native-port",
+   "sha256": "d5dc9b2e8d12d517f2e7f920093b166c250e2fd480f6841ea4f716d333aad0da"
+  },
+  {
+   "file": "gossip.py",
+   "role": "native-port",
+   "sha256": "e34611f346ce6f1a9009aef7df7d7a139de6dffe8b8d23a13f50c67c819b2b1f"
+  },
+  {
+   "file": "history7.py",
+   "role": "native-port",
+   "sha256": "89d1ebac0c25a12a3c1fe046621ad28b69a99071f387450d21b2617e57b9bff1"
+  },
+  {
+   "file": "incidents.py",
+   "role": "native-port",
+   "sha256": "a82c51b68119120976f03da4417d5ff5caa86d235e2cfbe2f63228aabf191ec8"
+  },
+  {
+   "file": "limits.py",
+   "role": "native-port",
+   "sha256": "2be13e5d22040b852b0f90fe1969524f59ea3c61bb9a4b838a01fd811b1ca402"
+  },
+  {
+   "file": "link.py",
+   "role": "native-port",
+   "sha256": "dde755117d469899238675af02dde350a4bb87df6bfa8a75d22781ceef71d734"
+  },
+  {
+   "file": "negative.py",
+   "role": "native-port",
+   "sha256": "58644a55a21900625a2e031c2b28a62a1f1239634ada20b837f79041420e9e6a"
+  },
+  {
+   "file": "node.py",
+   "role": "native-port",
+   "sha256": "5db24b90df771687842f3fa2cef0b9bde2f25a77da99a5230b7a7e9bebcc6102"
+  },
+  {
+   "file": "peer.py",
+   "role": "native-port",
+   "sha256": "8a91bd755bcc72868d4bac74980008a787776afb5d08eb84282fb727c5951565"
+  },
+  {
+   "file": "quantify.py",
+   "role": "native-port",
+   "sha256": "de21ad24cbf23f178f87dc3bd0bc37e32566f367c1bac3aa4ea78595cc12e41d"
+  },
+  {
+   "file": "race7.py",
+   "role": "native-port",
+   "sha256": "333e9ede3083d7b3be5a76bfa770755f5da8bc369cd4895aaeb2fa3d7e8d7434"
+  },
+  {
+   "file": "recovery7.py",
+   "role": "native-port",
+   "sha256": "af82c1566b660cc31cd7c2f7bd94ed6e75069bf2eecf1aebd0d504b9b95e555d"
+  },
+  {
+   "file": "recovery8.py",
+   "role": "native-port",
+   "sha256": "9ad2516127da920ce6a96621614fd3f8379a72b41d8ff85ae3d96290f1d5f1f9"
+  },
+  {
+   "file": "recovery_test.py",
+   "role": "native-port",
+   "sha256": "9fa1b5452befcd0ce23dad0ba3a371c9cf356be383eaba0a083780dc72076210"
+  },
+  {
+   "file": "replay.py",
+   "role": "native-port",
+   "sha256": "33d2f25da6a58470fd1df91a816596ec4fe9a4b10e7099396db284f0c447e7d1"
+  },
+  {
+   "file": "resume.py",
+   "role": "native-port",
+   "sha256": "b9f1b44b3a343f2caf1c6908b185c49c3e3e11291d43f7e90434bee5a14a8afc"
+  },
+  {
+   "file": "rounds.py",
+   "role": "native-port",
+   "sha256": "2dcf0d10e31574fb2ce753dae5af2fd884b935f370d8134b65a7463afd502643"
+  },
+  {
+   "file": "selftest.py",
+   "role": "native-port",
+   "sha256": "6ef07a73402c512e2224f2ba9af220d9ddcb4b82c18c4e5caeab49fe091dc45d"
+  },
+  {
+   "file": "session6.py",
+   "role": "native-port",
+   "sha256": "bce9bbe2aac3047b8541190573f5e83457643b8d2f51a3d70974d6283f408774"
+  },
+  {
+   "file": "session7.py",
+   "role": "native-port",
+   "sha256": "da5bcb1c5b5da55e4491936a1e8ba3531deedf1c9f81670bfc7894e5597f52af"
+  },
+  {
+   "file": "shelves.py",
+   "role": "native-port",
+   "sha256": "00ffddbe4f56b2bf506fd9ac1051214dfaad8bc30b80476e9219a3c9c8816690"
+  },
+  {
+   "file": "src/attestation.rs",
+   "role": "native-research",
+   "sha256": "80d680cb715a6b760823c208d5f75bbabeb60c6dd16a6326aa51592ecde521a2"
+  },
+  {
+   "file": "src/correct.rs",
+   "role": "native-research",
+   "sha256": "987c496b810eb0152f80a4af2c3f505c04fcaf061e305029651219b27395bca8"
+  },
+  {
+   "file": "src/custody.rs",
+   "role": "native-research",
+   "sha256": "c2e2c087f4789e0a6ae6c47bfa6158401b2a897b9248d4dcf3350885e3c122ea"
+  },
+  {
+   "file": "src/duty.rs",
+   "role": "native-research",
+   "sha256": "fa3efb6763171cb9998851cd8ad7eef8bc641238b371e3558d6694b698fe9974"
+  },
+  {
+   "file": "src/enroll.rs",
+   "role": "native-research",
+   "sha256": "a8f7b78177c41b5bdc5b8563b8ce62572fd48d36ed13a8da70cffc3a8a45c841"
+  },
+  {
+   "file": "src/history.rs",
+   "role": "native-research",
+   "sha256": "5cc960cf797aae89ad21df33123d9c7c0f4247ccf85531a2f87c557084f6bcd6"
+  },
+  {
+   "file": "src/journal.rs",
+   "role": "native-research",
+   "sha256": "8ad8010bba7378ecbc2de4abeb9c4a23342c288e316da0b43dbcac9651b29cfb"
+  },
+  {
+   "file": "src/journal7.rs",
+   "role": "native-research",
+   "sha256": "1a2e93597c2bf86e5785af6b7fa59a10033d8270ccf134ece4a107a9018f2f1c"
+  },
+  {
+   "file": "src/main.rs",
+   "role": "native-research",
+   "sha256": "297f0650bf703d4e3703ad7ec322efe142dfeef21b4daaef66c0cfc164e6a06e"
+  },
+  {
+   "file": "src/observe.rs",
+   "role": "native-research",
+   "sha256": "ff2ed5851adcb08596ba377dcce1b44d667b69258b1b22e2ab432f40b12438d2"
+  },
+  {
+   "file": "src/recall.rs",
+   "role": "native-research",
+   "sha256": "f30bf951a4b69a2051115d09b5951e78b38efebb1fadeb3062936aa09b659525"
+  },
+  {
+   "file": "src/route6.rs",
+   "role": "native-research",
+   "sha256": "fc929d7fa7469b920ed7a7fda371dad0a65f38f9ba3b2e069b16c818128c66dd"
+  },
+  {
+   "file": "src/route7.rs",
+   "role": "native-research",
+   "sha256": "f5685ed400153415e8b7c0525114e2793f089f06d158af9606a7046d98497b75"
+  },
+  {
+   "file": "src/scan.rs",
+   "role": "native-research",
+   "sha256": "e0450c92fb7786f96264daa2af16757672a26ceae84fd472352e2ff7aa3f98d0"
+  },
+  {
+   "file": "src/sensor.rs",
+   "role": "native-research",
+   "sha256": "08d6047475e226d5b5efed47c8f868954ed31c90b3ea529cd8ee0714bdab739c"
+  },
+  {
+   "file": "src/vault.rs",
+   "role": "native-research",
+   "sha256": "18e9383e683b0f2e2506ef599a2556ecfa8c5cc105b5c33d16fd681ce7825b18"
+  },
+  {
+   "file": "src/worlds.rs",
+   "role": "native-research",
+   "sha256": "c7a1dd8c47bdd9bb28a7b2cfd7e729e7bcf2895eeccac808da6081a44a88fc5d"
+  },
+  {
+   "file": "station.py",
+   "role": "native-port",
+   "sha256": "c82a164912b8eeaeeadd3ff1e776197178300669997e946c51cb1e49fdf7b156"
+  },
+  {
+   "file": "supervise.py",
+   "role": "native-port",
+   "sha256": "4a260d0ff9031e05423057ae93ab07e3fe140c7fa62049f969a4be60ccce7657"
+  },
+  {
+   "file": "texts.json",
+   "role": "reference",
+   "sha256": "ce174695bda6c26eee832f693b0f76bf0724b9556a490ffed5476998bffa8a13"
+  },
+  {
+   "file": "unannounced7.py",
+   "role": "native-port",
+   "sha256": "939b1d738c3104bcae76ba0739ed279674439addc985aa633ca9f2575cc5add9"
+  }
+ ]
+}

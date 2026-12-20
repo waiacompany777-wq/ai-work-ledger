@@ -1,0 +1,49 @@
+node start a
+node start b
+node run a
+node status b
+peer add a b
+key new alice
+key new bob
+key new worker
+key new internal
+key new external
+key show worker
+key settings alice 12
+mine alice
+mine bob
+send register-human alice
+mine alice
+send register-human bob
+mine bob
+send register-agent alice worker
+cosign worker
+mine alice
+send register-agent alice internal
+cosign internal
+mine alice
+send register-agent bob external
+cosign external
+mine bob
+send transfer alice worker 5
+mine alice
+send transfer alice internal 5
+mine alice
+send transfer bob external 5
+mine bob
+send claim worker
+mine alice
+send attest internal pass
+mine alice
+send attest external pass
+mine bob
+send revoke bob external
+mine bob
+balance worker
+reputation worker
+receipt
+sync a b
+check a
+check b
+node stop b
+node stop a

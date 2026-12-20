@@ -1,0 +1,205 @@
+{
+ "commit": "8f98da5",
+ "files": [
+  {
+   "file": ".gitattributes",
+   "role": "reference",
+   "sha256": "5424c74e48deac1a4379d3ab1fa6d75b0c25a5ec01827c2cacf6bbc2f70fb025"
+  },
+  {
+   "file": ".gitignore",
+   "role": "reference",
+   "sha256": "835c372aa560ce52b83243058b50edba25b755abc3f84a641b24334d1c505727"
+  },
+  {
+   "file": ".privacy-allow",
+   "role": "reference",
+   "sha256": "c0d278f317aa1e9ca78d8c25cd50e778f01b90c1cc35cbc9374bfbea3aff679d"
+  },
+  {
+   "file": "LICENSE",
+   "role": "reference",
+   "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  {
+   "file": "README.md",
+   "role": "reference",
+   "sha256": "ba8521ae35f7daecb775e5f3a285122626e0b5bbe967c4046d42a81425450ae2"
+  },
+  {
+   "file": "chain/__init__.py",
+   "role": "native-port",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "file": "chain/cli.py",
+   "role": "native-port",
+   "sha256": "f2c670aa773035c167d4c9a98fa048e50490d3b362c024f8ddff2a9af7a26a90"
+  },
+  {
+   "file": "chain/display.py",
+   "role": "native-port",
+   "sha256": "4cf54de57ffba5419fe21cba83d8ae9a0ccd045903a0fdff47ff06d90215c606"
+  },
+  {
+   "file": "chain/keystore.py",
+   "role": "native-port",
+   "sha256": "f671478fef30cdf33d6204ddd9fcb33f7f4c58f263e421cd81f1112b45290bd7"
+  },
+  {
+   "file": "chain/receipt.py",
+   "role": "native-port",
+   "sha256": "90fc9d46f3442675c3c962b2322c093ed3d82d289549bb51cc5cc1cf8bbaf722"
+  },
+  {
+   "file": "chain/signer.py",
+   "role": "native-port",
+   "sha256": "89f947ec369bac1c1ffd21cd192a4a4b763712bb203fe21f1a649ee23d2af6d4"
+  },
+  {
+   "file": "chain/step1_blocks.py",
+   "role": "native-port",
+   "sha256": "d33211af91cc086336b66a25dcf136a2988763556a5881cc4728b8fb7ad4876c"
+  },
+  {
+   "file": "chain/step2_wallets.py",
+   "role": "native-port",
+   "sha256": "72c3033a837e0a2ccd1911cf33cbebb82f9db08360d899716a3e59d2ab5de615"
+  },
+  {
+   "file": "chain/step3_network.py",
+   "role": "native-port",
+   "sha256": "bdb3fa0fd04d5ac8305102cc1d60c1649744a5573b1bd6aa3bfe8e111f080624"
+  },
+  {
+   "file": "chain/step4_attack.py",
+   "role": "native-port",
+   "sha256": "494b308bfd5422b7753e34caf98271182dc7f7e42b81e18fc3a742ae38052e0d"
+  },
+  {
+   "file": "chain/step5_two_machines.py",
+   "role": "native-port",
+   "sha256": "02bbcf6ddf6c6fa1ed87366e9a6ce625c29b15f1d1b0f79e19d91390c1e06f22"
+  },
+  {
+   "file": "chain/step6_three_machines.py",
+   "role": "native-port",
+   "sha256": "c680ad599fc1013762d435176e905ea1e08a9e78b90e12320ea6688b9bf0e8b1"
+  },
+  {
+   "file": "chain/step7_ai_work.py",
+   "role": "native-port",
+   "sha256": "190a502f36be59fda614684881522e246b95971efd284aa59b076f4611b85c27"
+  },
+  {
+   "file": "chain/step8_ai_work_network.py",
+   "role": "native-port",
+   "sha256": "8359099729ecdf23d6c9e8ceada4a00a7e15f53dcb1f3479e3373c8549fa2042"
+  },
+  {
+   "file": "chain/store.py",
+   "role": "native-port",
+   "sha256": "8ec5ce5f17777831c9496f3b580a266d137df03c9b01b673d6e1cefac9aaf3f3"
+  },
+  {
+   "file": "requirements.txt",
+   "role": "reference",
+   "sha256": "64fb8d2f36a783c358e1d75e183fe7581c719034fd76a14bdf12fcd57ecc3863"
+  },
+  {
+   "file": "tests/test_c1_timestamp.py",
+   "role": "test-oracle",
+   "sha256": "cfd246a1f2c9fa82fe76ad37772aa236fecff9a3a90c53068ce62483447d0ea1"
+  },
+  {
+   "file": "tests/test_cli.py",
+   "role": "test-oracle",
+   "sha256": "69ccda5e0807ba54a73cf3c445d823b264b75c5fdd7fb63980b5132db2870104"
+  },
+  {
+   "file": "tests/test_display.py",
+   "role": "test-oracle",
+   "sha256": "06fdd295bdd5ca7607ec4bf09c49bc78916c0a72ce97d3bf3db38a4fe4c77afc"
+  },
+  {
+   "file": "tests/test_hook_example.py",
+   "role": "test-oracle",
+   "sha256": "355916dcbe0a8c63eaa710b4690bd5956cd4de5ce1d952c404b09f1744165835"
+  },
+  {
+   "file": "tests/test_keystore.py",
+   "role": "test-oracle",
+   "sha256": "668ffee1a59bdd76be99a477009f250c6fe583c3180e19247f1d455542cb78ea"
+  },
+  {
+   "file": "tests/test_privacy_scan.py",
+   "role": "test-oracle",
+   "sha256": "23f07b538e81d540d25af10479118a2e7b65e34bfd56d9962f00ccd2c30f0edb"
+  },
+  {
+   "file": "tests/test_receipt.py",
+   "role": "test-oracle",
+   "sha256": "41b524d0182bd2bcdf773722fe4e72d7b86a476b243fdf4b2141f3f22fb5900a"
+  },
+  {
+   "file": "tests/test_signer.py",
+   "role": "test-oracle",
+   "sha256": "52146b71af080ea19377fe56457180a5fb34b3338d57a8e54975383b90b177fa"
+  },
+  {
+   "file": "tests/test_step1.py",
+   "role": "test-oracle",
+   "sha256": "aeaf264a1a60701b78a8e9b5082ab62dd1f74d2e837581b63caef2a1352a12d7"
+  },
+  {
+   "file": "tests/test_step2.py",
+   "role": "test-oracle",
+   "sha256": "e575dc1369c834246124c518fce74d39a4c8afbddb9d94bdfe8257de82f67a51"
+  },
+  {
+   "file": "tests/test_step3.py",
+   "role": "test-oracle",
+   "sha256": "9f3a19564fd387b0488c44e16d14cebb8999b119482cd19094dd2ddc21e796cf"
+  },
+  {
+   "file": "tests/test_step4.py",
+   "role": "test-oracle",
+   "sha256": "877abed2d150a2ae0e93d42c2a0f62428aa1549753f6fb685ab36ed2ff0c735e"
+  },
+  {
+   "file": "tests/test_step5.py",
+   "role": "test-oracle",
+   "sha256": "dcbbd319fe4e230c1af24877ee59eee2c69c4a2ee4ad906ad7a09ae15ee5eaad"
+  },
+  {
+   "file": "tests/test_step6.py",
+   "role": "test-oracle",
+   "sha256": "33899e0fe48281d296629cc80f63e39db9961b7c63b1455fd55036bb9339956e"
+  },
+  {
+   "file": "tests/test_step7.py",
+   "role": "test-oracle",
+   "sha256": "2eaf724e049adacd7a7e2c9e8ae92b4506bd1393df594aed21448862859a03fe"
+  },
+  {
+   "file": "tests/test_step8.py",
+   "role": "test-oracle",
+   "sha256": "928871806b85db6182614b11f72d6bfcb5a0c4347a44be177325e70793aa8c5e"
+  },
+  {
+   "file": "tests/test_store.py",
+   "role": "test-oracle",
+   "sha256": "d699a91b32bc4595bdae1137491ad6a46abcc5b29721503e06b43769505f47f2"
+  },
+  {
+   "file": "tools/hooks/post-commit.example",
+   "role": "optional-example",
+   "sha256": "060d4997d24f619c2ba128f9686a0f5c76f848354c4342cbe965ef624d99ed69"
+  },
+  {
+   "file": "tools/privacy_scan.py",
+   "role": "native-port",
+   "sha256": "8bfb0e3c81b54a219d4745ce32fddf1b6856c5c488b30451af3f301af41ad780"
+  }
+ ]
+}

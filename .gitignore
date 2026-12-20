@@ -1,0 +1,10 @@
+/target/
+.DS_Store
+*.pem
+*.key
+*.sqlite*
+*.db
+*.env
+
+.awl-registration-*.json
+.awl-*.tmp

@@ -1,0 +1,1 @@
+{"chain_id":"awl-session-test","format":"ai-work-ledger-chain","genesis":"cf2d9c7632f564d6e4482e35e12fea3e653ce31eccbd84eb5d25891783c5d33c","settings":{"adjust_interval":32,"base_fee":1,"difficulty":0,"fee_mode":"miner","max_adjust_factor":4,"max_tx_per_block":3,"rule_changes":[],"rules_version":2,"tail_reward":15,"target_seconds":60},"version":1}

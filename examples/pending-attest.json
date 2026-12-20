@@ -1,0 +1,21 @@
+[
+  {
+    "body": {
+      "chain_id": "receipt-test",
+      "fee": 1,
+      "genesis": "508bec953a5b7b6cf6b2497cc351a1802812209698eefbefa95d34bc5a379989",
+      "nonce": 1,
+      "payload": {
+        "verdict": "pass",
+        "work_id": "a090ef4b70ab0b5d417f2020dd219a8e83f26e6517b9fca4a2720b4a0ada258d"
+      },
+      "sender": "c17d078e2cbfc95617a99ab9b54eceeca25a5fc9",
+      "sender_pubkey": "04420c56c91827282705b5ed8a606aa30753dd1f67ad4609617ad6c9dc832440cbd555dd94674b434a2deccf9ea2b05ca51a4140cf5a4bb922e79d181473438991",
+      "type": "ATTEST",
+      "version": 2
+    },
+    "signatures": {
+      "c17d078e2cbfc95617a99ab9b54eceeca25a5fc9": "304402201e0a4f15c360c2e41c7a4302b44d8a16797df01f3d5cbb642a2fe90f838a9f6e0220403be03e11fc13ca9615bf0e997e3de9b06e023920ee3eb0d7eab55a5834f372"
+    }
+  }
+]

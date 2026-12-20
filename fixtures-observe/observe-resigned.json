@@ -1,0 +1,21 @@
+{
+  "body": {
+    "chain_id": "synthetic-work",
+    "fee": 1,
+    "genesis": "0a655543b98fb2772055822ea0b4b7ec7f40d40463d41c7c24cbe371551c36f7",
+    "nonce": 0,
+    "payload": {
+      "commitment_scheme": "sha256-salted-v1",
+      "kind": "code",
+      "output_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "task_ref": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "sender": "d1d3ee99615a51a713c0bc8c96463cb1f5a3ab06",
+    "sender_pubkey": "046fe13ab09518caa29ffc8954cc21d88a7d7026728310b32cf548758d915efec76260b9ebbcf76177be944d3d169ccef0f7143a451087b8c93810267237d6a732",
+    "type": "WORK_CLAIM",
+    "version": 2
+  },
+  "signatures": {
+    "d1d3ee99615a51a713c0bc8c96463cb1f5a3ab06": "304402203c802e39df1dd97490112ca488369caf4fedd02b8fe28690a98d6348070fc027022005876d109914a8cd68c2296f3803cdd4530bc9ff0733819a65f7324f94473146"
+  }
+}

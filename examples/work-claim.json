@@ -1,0 +1,21 @@
+{
+  "body": {
+    "chain_id": "receipt-test",
+    "fee": 1,
+    "genesis": "508bec953a5b7b6cf6b2497cc351a1802812209698eefbefa95d34bc5a379989",
+    "nonce": 0,
+    "payload": {
+      "commitment_scheme": "git-sha1-v1",
+      "kind": "code",
+      "output_commit": "repo@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "task_ref": "synthetic-task"
+    },
+    "sender": "ad0879bc30f09f797bfd3783da20b6893f065a10",
+    "sender_pubkey": "045d2d18ff0cead9c39de263a0d6318fceb3b4f8c1fec246b363121f20b97a28144cc833b151488614c8339fb6f73b845aa71a782360fcb95e966d0c97a3fad1d9",
+    "type": "WORK_CLAIM",
+    "version": 2
+  },
+  "signatures": {
+    "ad0879bc30f09f797bfd3783da20b6893f065a10": "30450221008b6aecf2f956d57051f71fa77664ac1ad70e941c33a770fa1d95517acd2a429e022072f82d2e06d235374556d0990c3da2744c951e0f96447a4ccee132a8e7bdf4e6"
+  }
+}

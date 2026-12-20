@@ -1,0 +1,5 @@
+{"op":"submit","record":{"body":{"chain_id":"demo-test-b","fee":1,"genesis":"529463eb86cdbea04be76b70ba319c0663e241c536a4d541a1c6c9a51fa6d13c","nonce":1,"payload":{"commitment_scheme":"sha256-salted-v1","kind":"code","output_commit":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","task_ref":"task-b"},"sender":"840e74f261bfd81ab943377bc034fa51d543e801","sender_pubkey":"04433bcdc883cd24feca088235ad1b89e026c26c3b82f00262ad831baca6944a957f44f4a799fed4038737d2fab8390c315008e2abf2d0bdc92811171e05bf5694","type":"WORK_CLAIM","version":2},"signatures":{"840e74f261bfd81ab943377bc034fa51d543e801":"304402205bbacba08852042e3223bd2559c763845faf46be59ea0bdeda54122557fef307022014c6edaaea2303f518e0d9ecd1487db8c3ace4b7095725ce79a1d93d9330e409"}}}
+{"op":"inbox"}
+{"op":"quarantine"}
+{"miner_address":"0056b54affaa9397b95f215336ec6a2afeed4b21","op":"mine"}
+{"op":"stop"}

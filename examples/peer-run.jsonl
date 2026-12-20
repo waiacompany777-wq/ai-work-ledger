@@ -1,0 +1,9 @@
+{"name":"owner","op":"peer"}
+{"op":"status"}
+{"op":"record","record":{"body":{"chain_id":"awl-session-test","fee":1,"genesis":"cf2d9c7632f564d6e4482e35e12fea3e653ce31eccbd84eb5d25891783c5d33c","nonce":3,"payload":{"agent_address":"bb40664aa106ba5452868a12567d80bcafc2ccad"},"sender":"c89d8eaa2193cdcda2a5c7c7b4234ac0dca0a836","sender_pubkey":"048986e82a52c6be764d90feac21fe2fbb6bf22fbd5362544c691390442c55a5568c308c04e2e635fb1356c69de934d85aa968504e77ff4f542ae7600f822c6e09","type":"AI_REVOKE","version":2},"signatures":{"c89d8eaa2193cdcda2a5c7c7b4234ac0dca0a836":"3043021f7d056655eda7b9035f3a879ff8556c2ca41ade08f97fd2e601bde86268def0022018972b8e05b6e20f2884420309a77c6a07839e16d1daf6587d954be69ed7b3aa"}}}
+{"op":"status"}
+{"address":"bb40664aa106ba5452868a12567d80bcafc2ccad","op":"account"}
+{"block":{"hash":"06a34401bee55d5cbf5787b5b128d2567a4c18c0544b8ce9e17aa3b8d61cf80f","index":14,"nonce":0,"prev_hash":"1cafa87acb23e1e80d8688f838bc3e7050c5f26d0d29c47cfd03eb11a0e1f9f5","timestamp":1700000053,"transactions":[{"amount":15,"fee":0,"nonce":14,"recipient":"c89d8eaa2193cdcda2a5c7c7b4234ac0dca0a836","sender":"COINBASE","sender_pubkey":"","signature":""},{"body":{"chain_id":"awl-session-test","fee":1,"genesis":"cf2d9c7632f564d6e4482e35e12fea3e653ce31eccbd84eb5d25891783c5d33c","nonce":3,"payload":{"agent_address":"bb40664aa106ba5452868a12567d80bcafc2ccad"},"sender":"c89d8eaa2193cdcda2a5c7c7b4234ac0dca0a836","sender_pubkey":"048986e82a52c6be764d90feac21fe2fbb6bf22fbd5362544c691390442c55a5568c308c04e2e635fb1356c69de934d85aa968504e77ff4f542ae7600f822c6e09","type":"AI_REVOKE","version":2},"signatures":{"c89d8eaa2193cdcda2a5c7c7b4234ac0dca0a836":"3043021f7d056655eda7b9035f3a879ff8556c2ca41ade08f97fd2e601bde86268def0022018972b8e05b6e20f2884420309a77c6a07839e16d1daf6587d954be69ed7b3aa"}}]},"op":"block","sender":"owner"}
+{"address":"bb40664aa106ba5452868a12567d80bcafc2ccad","op":"account"}
+{"height":14,"index":1,"op":"notice"}
+{"op":"stop"}

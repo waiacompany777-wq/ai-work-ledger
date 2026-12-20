@@ -1,0 +1,272 @@
+{
+  "blocks": [
+    {
+      "hash": "e94673be4cc495984f2d48b4cf1769b0cd70fa3396976bcc5da25c164829b57b",
+      "index": 4,
+      "nonce": 0,
+      "prev_hash": "5dac678fb1de2c7cee463e0b63c8082659c8748f75e787fbeadbf26d5ee60314",
+      "timestamp": 1700000043,
+      "transactions": [
+        {
+          "amount": 640,
+          "fee": 0,
+          "nonce": 4,
+          "recipient": "41ca567e4ee256dfec96c1011eb68c7c7719e7c0",
+          "sender": "COINBASE",
+          "sender_pubkey": "",
+          "signature": ""
+        },
+        {
+          "body": {
+            "chain_id": "receipt-test",
+            "fee": 5,
+            "genesis": "508bec953a5b7b6cf6b2497cc351a1802812209698eefbefa95d34bc5a379989",
+            "nonce": 1,
+            "payload": {
+              "agent_address": "34bb04e04a29c5d4e9563c848d2989e7d4246b58",
+              "agent_pubkey": "04e977b63b05844c21fe0cc89423daeaa0ecfb9a56c1644b30ec8e66f43815393cab72777446f6badce991677001b9213bdcab2dd26db9fae2cea44c011829a2d4",
+              "model_label": "model-a",
+              "name": "worker"
+            },
+            "sender": "41ca567e4ee256dfec96c1011eb68c7c7719e7c0",
+            "sender_pubkey": "049b59c4f66db8e38e746f5f4eb12190461b11bab73e273e3e5a6ce80e6dba187da2ad7025050f8d568b4f0395ebad85f356fff7dcf602c1049a8059c87c4e9455",
+            "type": "AI_REGISTER",
+            "version": 2
+          },
+          "signatures": {
+            "34bb04e04a29c5d4e9563c848d2989e7d4246b58": "30440220599c06e5505b4828115b94a82775f2ed770216fabe9d1f812173d761106cf89d02200eb3cafd8822f4e0246f4a85576f0d2fa59bc1b5e040012ecd3fa73167f29194",
+            "41ca567e4ee256dfec96c1011eb68c7c7719e7c0": "30440220505e93241292bed3cca70753307f9161b4e2e4467d1f12454ca694d09868ab4f022042def963a0fb720b59c4c0bd1bdffe382e735a74e7a140e3ece1236d313ef1a4"
+          }
+        }
+      ]
+    },
+    {
+      "hash": "eb99706dd13425968ca7f0557699d0f0a936fb768f22ba98150de331b3098465",
+      "index": 5,
+      "nonce": 0,
+      "prev_hash": "e94673be4cc495984f2d48b4cf1769b0cd70fa3396976bcc5da25c164829b57b",
+      "timestamp": 1700000044,
+      "transactions": [
+        {
+          "amount": 640,
+          "fee": 0,
+          "nonce": 5,
+          "recipient": "41ca567e4ee256dfec96c1011eb68c7c7719e7c0",
+          "sender": "COINBASE",
+          "sender_pubkey": "",
+          "signature": ""
+        },
+        {
+          "body": {
+            "chain_id": "receipt-test",
+            "fee": 5,
+            "genesis": "508bec953a5b7b6cf6b2497cc351a1802812209698eefbefa95d34bc5a379989",
+            "nonce": 1,
+            "payload": {
+              "agent_address": "c17d078e2cbfc95617a99ab9b54eceeca25a5fc9",
+              "agent_pubkey": "04420c56c91827282705b5ed8a606aa30753dd1f67ad4609617ad6c9dc832440cbd555dd94674b434a2deccf9ea2b05ca51a4140cf5a4bb922e79d181473438991",
+              "model_label": "model-b",
+              "name": "reviewer"
+            },
+            "sender": "e54eb53876699fcd92738c2d6e504b59cf0aa55f",
+            "sender_pubkey": "04cdb745a5ecf57924fbead9658adb87bf889ae2ef8ec5ff04bc453166b16a8be41b72e9c1c6256f64a6867f74c6ec51c90479c7b9f17f7d1f9c236649215c4f1b",
+            "type": "AI_REGISTER",
+            "version": 2
+          },
+          "signatures": {
+            "c17d078e2cbfc95617a99ab9b54eceeca25a5fc9": "304402205741b0b8262904daeef457dc16cd0769fccad970d487308e99bbb70671a98c86022050f47c1ffab425f03a77102705074cb089711003bed9eed37988f05d24fabd9d",
+            "e54eb53876699fcd92738c2d6e504b59cf0aa55f": "3045022100f8316782d4cab46aa2a6d4809e4fcc138aeb07fe5f6d0899576977303a8abae702203ce35499783b6522f98e2e915c2ff8a9971b963bb6fc2bc91496d93384b44903"
+          }
+        }
+      ]
+    },
+    {
+      "hash": "3bcf7382c09af2077eb98a8d5cbdcb9f78f3aac7b5e8fe5aa251ad4a56470f63",
+      "index": 9,
+      "nonce": 0,
+      "prev_hash": "4cf8ca057e5afdfc7d47d01d799e78bf7f9c1d9a99dfdbe28e313e79759cf286",
+      "timestamp": 1700000048,
+      "transactions": [
+        {
+          "amount": 640,
+          "fee": 0,
+          "nonce": 9,
+          "recipient": "41ca567e4ee256dfec96c1011eb68c7c7719e7c0",
+          "sender": "COINBASE",
+          "sender_pubkey": "",
+          "signature": ""
+        },
+        {
+          "body": {
+            "chain_id": "receipt-test",
+            "fee": 1,
+            "genesis": "508bec953a5b7b6cf6b2497cc351a1802812209698eefbefa95d34bc5a379989",
+            "nonce": 1,
+            "payload": {
+              "commitment_scheme": "sha256-salted-v1",
+              "kind": "code",
+              "output_commit": "63c49da4a7c8d3c85fd039583881fa9c15615529de9471f7ed257c36162d8669",
+              "task_ref": "SYNTHETIC-EVIDENCE-CHECK"
+            },
+            "sender": "34bb04e04a29c5d4e9563c848d2989e7d4246b58",
+            "sender_pubkey": "04e977b63b05844c21fe0cc89423daeaa0ecfb9a56c1644b30ec8e66f43815393cab72777446f6badce991677001b9213bdcab2dd26db9fae2cea44c011829a2d4",
+            "type": "WORK_CLAIM",
+            "version": 2
+          },
+          "signatures": {
+            "34bb04e04a29c5d4e9563c848d2989e7d4246b58": "30440220572aa301923961d57bd45aa511a9ce86f8b664abbc7b581048257a39df2886fc0220337e59ca59b9ca48beb167c160775895cb9da6f70c97b1d33b898d118fce14d9"
+          }
+        }
+      ]
+    },
+    {
+      "hash": "ebc255cc98b5f292326d955b7ecaf0497320d24650604bc341cc8cca5ab13ff8",
+      "index": 10,
+      "nonce": 0,
+      "prev_hash": "3bcf7382c09af2077eb98a8d5cbdcb9f78f3aac7b5e8fe5aa251ad4a56470f63",
+      "timestamp": 1700000049,
+      "transactions": [
+        {
+          "amount": 640,
+          "fee": 0,
+          "nonce": 10,
+          "recipient": "41ca567e4ee256dfec96c1011eb68c7c7719e7c0",
+          "sender": "COINBASE",
+          "sender_pubkey": "",
+          "signature": ""
+        },
+        {
+          "body": {
+            "chain_id": "receipt-test",
+            "fee": 1,
+            "genesis": "508bec953a5b7b6cf6b2497cc351a1802812209698eefbefa95d34bc5a379989",
+            "nonce": 1,
+            "payload": {
+              "verdict": "pass",
+              "work_id": "a090ef4b70ab0b5d417f2020dd219a8e83f26e6517b9fca4a2720b4a0ada258d"
+            },
+            "sender": "c17d078e2cbfc95617a99ab9b54eceeca25a5fc9",
+            "sender_pubkey": "04420c56c91827282705b5ed8a606aa30753dd1f67ad4609617ad6c9dc832440cbd555dd94674b434a2deccf9ea2b05ca51a4140cf5a4bb922e79d181473438991",
+            "type": "ATTEST",
+            "version": 2
+          },
+          "signatures": {
+            "c17d078e2cbfc95617a99ab9b54eceeca25a5fc9": "304402201e0a4f15c360c2e41c7a4302b44d8a16797df01f3d5cbb642a2fe90f838a9f6e0220403be03e11fc13ca9615bf0e997e3de9b06e023920ee3eb0d7eab55a5834f372"
+          }
+        }
+      ]
+    }
+  ],
+  "format": "ai-work-ledger-receipt",
+  "ledger": {
+    "chain_id": "receipt-test",
+    "genesis_block": {
+      "hash": "508bec953a5b7b6cf6b2497cc351a1802812209698eefbefa95d34bc5a379989",
+      "index": 0,
+      "nonce": 0,
+      "prev_hash": "0b9d6e56a1a61c87d5db629ba0a655b2255f38aec0ee04d545cfba6cdb4f51ce",
+      "timestamp": 0,
+      "transactions": []
+    },
+    "settings": {
+      "adjust_interval": 32,
+      "base_fee": 1,
+      "difficulty": 0,
+      "fee_mode": "miner",
+      "max_adjust_factor": 4,
+      "max_tx_per_block": 128,
+      "rule_changes": [],
+      "rules_version": 2,
+      "tail_reward": 640,
+      "target_seconds": 60
+    }
+  },
+  "records": [
+    {
+      "body": {
+        "chain_id": "receipt-test",
+        "fee": 1,
+        "genesis": "508bec953a5b7b6cf6b2497cc351a1802812209698eefbefa95d34bc5a379989",
+        "nonce": 1,
+        "payload": {
+          "commitment_scheme": "sha256-salted-v1",
+          "kind": "code",
+          "output_commit": "63c49da4a7c8d3c85fd039583881fa9c15615529de9471f7ed257c36162d8669",
+          "task_ref": "SYNTHETIC-EVIDENCE-CHECK"
+        },
+        "sender": "34bb04e04a29c5d4e9563c848d2989e7d4246b58",
+        "sender_pubkey": "04e977b63b05844c21fe0cc89423daeaa0ecfb9a56c1644b30ec8e66f43815393cab72777446f6badce991677001b9213bdcab2dd26db9fae2cea44c011829a2d4",
+        "type": "WORK_CLAIM",
+        "version": 2
+      },
+      "signatures": {
+        "34bb04e04a29c5d4e9563c848d2989e7d4246b58": "30440220572aa301923961d57bd45aa511a9ce86f8b664abbc7b581048257a39df2886fc0220337e59ca59b9ca48beb167c160775895cb9da6f70c97b1d33b898d118fce14d9"
+      }
+    },
+    {
+      "body": {
+        "chain_id": "receipt-test",
+        "fee": 1,
+        "genesis": "508bec953a5b7b6cf6b2497cc351a1802812209698eefbefa95d34bc5a379989",
+        "nonce": 1,
+        "payload": {
+          "verdict": "pass",
+          "work_id": "a090ef4b70ab0b5d417f2020dd219a8e83f26e6517b9fca4a2720b4a0ada258d"
+        },
+        "sender": "c17d078e2cbfc95617a99ab9b54eceeca25a5fc9",
+        "sender_pubkey": "04420c56c91827282705b5ed8a606aa30753dd1f67ad4609617ad6c9dc832440cbd555dd94674b434a2deccf9ea2b05ca51a4140cf5a4bb922e79d181473438991",
+        "type": "ATTEST",
+        "version": 2
+      },
+      "signatures": {
+        "c17d078e2cbfc95617a99ab9b54eceeca25a5fc9": "304402201e0a4f15c360c2e41c7a4302b44d8a16797df01f3d5cbb642a2fe90f838a9f6e0220403be03e11fc13ca9615bf0e997e3de9b06e023920ee3eb0d7eab55a5834f372"
+      }
+    },
+    {
+      "body": {
+        "chain_id": "receipt-test",
+        "fee": 5,
+        "genesis": "508bec953a5b7b6cf6b2497cc351a1802812209698eefbefa95d34bc5a379989",
+        "nonce": 1,
+        "payload": {
+          "agent_address": "34bb04e04a29c5d4e9563c848d2989e7d4246b58",
+          "agent_pubkey": "04e977b63b05844c21fe0cc89423daeaa0ecfb9a56c1644b30ec8e66f43815393cab72777446f6badce991677001b9213bdcab2dd26db9fae2cea44c011829a2d4",
+          "model_label": "model-a",
+          "name": "worker"
+        },
+        "sender": "41ca567e4ee256dfec96c1011eb68c7c7719e7c0",
+        "sender_pubkey": "049b59c4f66db8e38e746f5f4eb12190461b11bab73e273e3e5a6ce80e6dba187da2ad7025050f8d568b4f0395ebad85f356fff7dcf602c1049a8059c87c4e9455",
+        "type": "AI_REGISTER",
+        "version": 2
+      },
+      "signatures": {
+        "34bb04e04a29c5d4e9563c848d2989e7d4246b58": "30440220599c06e5505b4828115b94a82775f2ed770216fabe9d1f812173d761106cf89d02200eb3cafd8822f4e0246f4a85576f0d2fa59bc1b5e040012ecd3fa73167f29194",
+        "41ca567e4ee256dfec96c1011eb68c7c7719e7c0": "30440220505e93241292bed3cca70753307f9161b4e2e4467d1f12454ca694d09868ab4f022042def963a0fb720b59c4c0bd1bdffe382e735a74e7a140e3ece1236d313ef1a4"
+      }
+    },
+    {
+      "body": {
+        "chain_id": "receipt-test",
+        "fee": 5,
+        "genesis": "508bec953a5b7b6cf6b2497cc351a1802812209698eefbefa95d34bc5a379989",
+        "nonce": 1,
+        "payload": {
+          "agent_address": "c17d078e2cbfc95617a99ab9b54eceeca25a5fc9",
+          "agent_pubkey": "04420c56c91827282705b5ed8a606aa30753dd1f67ad4609617ad6c9dc832440cbd555dd94674b434a2deccf9ea2b05ca51a4140cf5a4bb922e79d181473438991",
+          "model_label": "model-b",
+          "name": "reviewer"
+        },
+        "sender": "e54eb53876699fcd92738c2d6e504b59cf0aa55f",
+        "sender_pubkey": "04cdb745a5ecf57924fbead9658adb87bf889ae2ef8ec5ff04bc453166b16a8be41b72e9c1c6256f64a6867f74c6ec51c90479c7b9f17f7d1f9c236649215c4f1b",
+        "type": "AI_REGISTER",
+        "version": 2
+      },
+      "signatures": {
+        "c17d078e2cbfc95617a99ab9b54eceeca25a5fc9": "304402205741b0b8262904daeef457dc16cd0769fccad970d487308e99bbb70671a98c86022050f47c1ffab425f03a77102705074cb089711003bed9eed37988f05d24fabd9d",
+        "e54eb53876699fcd92738c2d6e504b59cf0aa55f": "3045022100f8316782d4cab46aa2a6d4809e4fcc138aeb07fe5f6d0899576977303a8abae702203ce35499783b6522f98e2e915c2ff8a9971b963bb6fc2bc91496d93384b44903"
+      }
+    }
+  ],
+  "version": 1,
+  "work_id": "a090ef4b70ab0b5d417f2020dd219a8e83f26e6517b9fca4a2720b4a0ada258d"
+}

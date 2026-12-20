@@ -1,0 +1,8 @@
+{"op":"inbox"}
+{"op":"quarantine"}
+{"op":"submit","record":{"body":{"chain_id":"demo-test-b","fee":1,"genesis":"529463eb86cdbea04be76b70ba319c0663e241c536a4d541a1c6c9a51fa6d13c","nonce":1,"payload":{"commitment_scheme":"sha256-salted-v1","kind":"code","output_commit":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","task_ref":"task-b"},"sender":"7f3fdff0b3c3fc22e339ef050a3ad9eb6ccb8d47","sender_pubkey":"049610e1dd89b9cc59529bf2804c1f5d14f9138079393ca76de25915b56cd767796df526d9a0004b1319b2b54667912528cdeee1df57ad37c0e5bde1a4c5a671f0","type":"WORK_CLAIM","version":2},"signatures":{"7f3fdff0b3c3fc22e339ef050a3ad9eb6ccb8d47":"3045022100c4179465f2b5fa82460923386629b867b87391141c33854e129f791fdd51f9e002201f297a8520b6cf7313cf5eae8c5bc2ccc6fc7f4c7f9d4535722658d9fcd17c6c"}}}
+{"op":"submit","record":{"body":{"chain_id":"demo-test-b","fee":1,"genesis":"529463eb86cdbea04be76b70ba319c0663e241c536a4d541a1c6c9a51fa6d13c","nonce":1,"payload":{"commitment_scheme":"sha256-salted-v1","kind":"code","output_commit":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","task_ref":"task-b"},"sender":"7f3fdff0b3c3fc22e339ef050a3ad9eb6ccb8d47","sender_pubkey":"049610e1dd89b9cc59529bf2804c1f5d14f9138079393ca76de25915b56cd767796df526d9a0004b1319b2b54667912528cdeee1df57ad37c0e5bde1a4c5a671f0","type":"WORK_CLAIM","version":2},"signatures":{"7f3fdff0b3c3fc22e339ef050a3ad9eb6ccb8d47":"304402200a459a37b4144eb95a02d5d7b2306dff747ca57782bff1bcc293020de42cd816022066af2a0b9089d3edbfc6b1a191370af5c3b083237553c3f10f319f518e3ea84e"}}}
+{"op":"inbox"}
+{"op":"quarantine"}
+{"miner_address":"604e2ebe6a33dbf200fb37103c8f6d4d0b63be00","op":"mine"}
+{"op":"stop"}

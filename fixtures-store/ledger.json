@@ -1,0 +1,1 @@
+{"chain_id":"store-test","format":"ai-work-ledger-chain","genesis":"1fe3ceb88c3080a713422a8dc1d09e4f3081be804bc8677180b45e77d259eb8d","settings":{"adjust_interval":1000,"base_fee":1,"difficulty":0,"fee_mode":"miner","max_adjust_factor":4,"max_tx_per_block":3,"rule_changes":[],"rules_version":2,"tail_reward":100000,"target_seconds":60},"version":1}
