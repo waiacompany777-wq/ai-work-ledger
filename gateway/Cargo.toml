@@ -1,0 +1,28 @@
+[package]
+name = "awl-gateway"
+version = "0.1.0"
+edition = "2024"
+publish = false
+autotests = false
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
+getrandom = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "sync", "time"] }
+url = "2"
+
+[[bin]]
+name = "awl-gateway"
+path = "src/main.rs"
+
+[[test]]
+name = "loopback"
+path = "tests/loopback.rs"
+harness = false
+test = false

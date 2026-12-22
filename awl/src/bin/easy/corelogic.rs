@@ -362,35 +362,83 @@ fn request_reservations(view: &View<'_>) -> Result<usize> {
     Ok(2 * waiting + pending)
 }
 
-pub fn room(log: &Log, extra: usize) -> bool {
-    if log.len().saturating_add(extra) > EVENT_LIMIT {
-        return false;
-    }
-    let Ok(view) = inspect(log, "") else {
-        return false;
-    };
-    let Ok(reserved) = request_reservations(&view) else {
-        return false;
-    };
-    log.len() + extra + reserved + crate::bank::outstanding(log) <= EVENT_LIMIT
+// New requests must leave room for both authors' future work. Answers use
+// the original, separate check. Sync alone can use within_staged's overflow.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Capacity {
+    events: usize,
+    limit: usize,
+    request_reserved: Option<usize>,
+    bank_reserved: usize,
+    repairs: usize,
+    free: usize,
+    requests: usize,
+    can_answer: bool,
 }
 
-fn check_capacity(used: usize, op: &str, view: &View<'_>) -> Result<()> {
-    ensure!(used <= EVENT_LIMIT, "event limit exceeded");
-    let repairs = view.repairs.len();
-    let needed = match op {
-        "send" => request_reservations(view)? + 3,
-        "answer" => repairs + 2,
-        "sync" => repairs,
+impl Capacity {
+    fn from_view(used: usize, bank: usize, view: &View<'_>) -> Self {
+        let request_reserved = request_reservations(view).ok();
+        let free = request_reserved.map_or(0, |reserved| {
+            EVENT_LIMIT
+                .saturating_sub(used)
+                .saturating_sub(bank)
+                .saturating_sub(reserved)
+        });
+        Self {
+            events: used,
+            limit: EVENT_LIMIT,
+            request_reserved,
+            bank_reserved: bank,
+            repairs: view.repairs.len(),
+            free,
+            requests: free / 3,
+            can_answer: used.saturating_add(view.repairs.len()).saturating_add(2) <= EVENT_LIMIT,
+        }
+    }
+
+    fn room(&self, extra: usize) -> bool {
+        self.request_reserved.is_some_and(|reserved| {
+            self.events
+                .saturating_add(self.bank_reserved)
+                .saturating_add(reserved)
+                .saturating_add(extra)
+                <= self.limit
+        })
+    }
+}
+
+pub fn capacity(log: &Log, me: &str) -> Result<Capacity> {
+    Ok(Capacity::from_view(
+        log.len(),
+        crate::bank::outstanding(log),
+        &inspect(log, me)?,
+    ))
+}
+
+pub fn room(log: &Log, extra: usize) -> bool {
+    capacity(log, "").is_ok_and(|c| c.room(extra))
+}
+
+fn check_capacity(c: &Capacity, op: &str) -> Result<()> {
+    let fits = match op {
+        "send" => c.requests > 0,
+        "answer" => c.can_answer,
+        // Only measures ordinary space. Sync also has dedicated reserves.
+        "sync" => c.events.saturating_add(c.repairs) <= EVENT_LIMIT,
         _ => bail!("invalid operation"),
     };
-    ensure!(needed <= EVENT_LIMIT - used, "insufficient event capacity");
+    ensure!(fits, "insufficient event capacity");
     Ok(())
 }
 
 #[cfg(test)]
 #[test]
 fn event_capacity_boundaries() {
+    let check_capacity = |used: usize, op: &str, view: &View<'_>| {
+        check_capacity(&Capacity::from_view(used, 0, view), op)
+    };
     let mut view = View::default();
     assert!(check_capacity(509, "send", &view).is_ok());
     assert!(check_capacity(510, "send", &view).is_err());
@@ -438,6 +486,33 @@ fn event_capacity_boundaries() {
     assert!(check_capacity(511, "sync", &view).is_ok());
 }
 
+fn answer_text(q: &Body, raw: &str) -> Result<String> {
+    Ok(match q.kind.as_str() {
+        "language" => {
+            ensure!(label(raw), "invalid language label");
+            raw.to_owned()
+        }
+        "sum" => {
+            ensure!(raw.is_empty(), "unexpected model response");
+            sum(&q.text).ok_or_else(|| anyhow::anyhow!("invalid addition"))?
+        }
+        "tally-v1" => {
+            ensure!(
+                crate::tally::parse(&q.text).is_some(),
+                "invalid tally snapshot"
+            );
+            ensure!(tally_answer(raw).is_some(), "invalid tally answer");
+            raw.to_owned()
+        }
+        "brief-v1" => {
+            ensure!(crate::brief::valid(&q.text), "invalid brief");
+            ensure!(crate::brief::answer(raw), "invalid brief answer");
+            raw.to_owned()
+        }
+        _ => bail!("invalid request kind"),
+    })
+}
+
 pub fn apply(keys: &Keys, peer: &str, log: &mut Log, req: &Value) -> Result<Value> {
     let me = keys.contact()?;
     let pair = crypto::pair(&me, peer)?;
@@ -445,12 +520,8 @@ pub fn apply(keys: &Keys, peer: &str, log: &mut Log, req: &Value) -> Result<Valu
     ensure!(within(log), "event limit exceeded");
     let before = inspect(log, &me)?;
     if op != "sync" {
-        let used = if op == "send" {
-            log.len().saturating_add(crate::bank::outstanding(log))
-        } else {
-            log.len()
-        };
-        check_capacity(used, op, &before)?;
+        let c = Capacity::from_view(log.len(), crate::bank::outstanding(log), &before);
+        check_capacity(&c, op)?;
     }
     let mut changes = before.repairs;
 
@@ -489,30 +560,7 @@ pub fn apply(keys: &Keys, peer: &str, log: &mut Log, req: &Value) -> Result<Valu
             let q = &log[qid].body;
             ensure!(q.author == peer && q.pair == pair, "invalid requester");
             let raw = field(req, "answer")?;
-            let text = match q.kind.as_str() {
-                "language" => {
-                    ensure!(label(raw), "invalid language label");
-                    raw.to_owned()
-                }
-                "sum" => {
-                    ensure!(raw.is_empty(), "unexpected model response");
-                    sum(&q.text).ok_or_else(|| anyhow::anyhow!("invalid addition"))?
-                }
-                "tally-v1" => {
-                    ensure!(
-                        crate::tally::parse(&q.text).is_some(),
-                        "invalid tally snapshot"
-                    );
-                    ensure!(tally_answer(raw).is_some(), "invalid tally answer");
-                    raw.to_owned()
-                }
-                "brief-v1" => {
-                    ensure!(crate::brief::valid(&q.text), "invalid brief");
-                    ensure!(crate::brief::answer(raw), "invalid brief answer");
-                    raw.to_owned()
-                }
-                _ => bail!("invalid request kind"),
-            };
+            let text = answer_text(q, raw)?;
             changes.push(Body {
                 pair,
                 author: me.clone(),
@@ -525,6 +573,17 @@ pub fn apply(keys: &Keys, peer: &str, log: &mut Log, req: &Value) -> Result<Valu
         _ => bail!("invalid operation"),
     }
 
+    append_changes(keys, peer, log, op, changes)?;
+    history(log, &me)
+}
+
+fn append_changes(
+    keys: &Keys,
+    peer: &str,
+    log: &mut Log,
+    op: &str,
+    changes: Vec<Body>,
+) -> Result<()> {
     // Ordinary actions cannot consume the sync-only overflow allowance.
     ensure!(
         op == "sync" || log.len().saturating_add(changes.len()) <= EVENT_LIMIT,
@@ -543,7 +602,83 @@ pub fn apply(keys: &Keys, peer: &str, log: &mut Log, req: &Value) -> Result<Valu
     }
     ensure!(within_staged(log, &staged), "event limit exceeded");
     log.append(&mut staged);
-    history(log, &me)
+    Ok(())
+}
+
+// Only called on a locked, authenticated work-only log. Recompute the exact
+// signed body before checking capacity: a retry needs no new reservation.
+pub(super) fn chat_write(keys: &Keys, peer: &str, log: &mut Log, req: &Value) -> Result<Value> {
+    let me = keys.contact()?;
+    let pair = crypto::pair(&me, peer)?;
+    let before = inspect(log, &me)?;
+    let mut body = Body {
+        pair,
+        author: me,
+        slot: String::new(),
+        parent: String::new(),
+        kind: String::new(),
+        text: String::new(),
+    };
+    let op = match field(req, "action")? {
+        "post" => {
+            let kind = field(req, "kind")?;
+            ensure!(
+                matches!(kind, "sum" | "tally-v1" | "brief-v1"),
+                "unsupported job"
+            );
+            body.slot = field(req, "slot")?.to_owned();
+            body.kind = kind.to_owned();
+            body.text = field(req, "text")?.to_owned();
+            "send"
+        }
+        "reply" => {
+            let qid = field(req, "id")?;
+            let q = &log
+                .get(qid)
+                .ok_or_else(|| anyhow::anyhow!("unknown request"))?
+                .body;
+            ensure!(q.author == peer && q.parent.is_empty(), "invalid requester");
+            body.slot = q.slot.clone();
+            body.parent = qid.to_owned();
+            body.kind = "answer".into();
+            body.text = answer_text(q, field(req, "answer")?)?;
+            "answer"
+        }
+        _ => bail!("invalid chat write"),
+    };
+    validate(&body)?;
+    let event = id(&body)?;
+    let qid = if op == "send" { &event } else { &body.parent };
+    let job = before.jobs.iter().find(|j| j.id == qid.as_str());
+    let replayed = if let Some(saved) = log.get(&event) {
+        ensure!(
+            serde_json::to_vec(&saved.body)? == serde_json::to_vec(&body)?
+                && job.is_some_and(|j| j.status != "conflict"),
+            "conflicting receipt"
+        );
+        true
+    } else {
+        if op == "send" {
+            ensure!(
+                !log.values().any(|e| e.body.slot == body.slot),
+                "slot collision"
+            );
+        } else {
+            ensure!(
+                job.is_some_and(|j| !j.mine && j.status == "waiting"),
+                "unavailable request"
+            );
+        }
+        check_capacity(&Capacity::from_view(log.len(), 0, &before), op)?;
+        false
+    };
+    let receipt = json!({"id":qid,"event":event,"replayed":replayed});
+    if !replayed {
+        let mut changes = before.repairs;
+        changes.push(body);
+        append_changes(keys, peer, log, op, changes)?;
+    }
+    Ok(receipt)
 }
 
 pub fn history(log: &Log, me: &str) -> Result<Value> {
@@ -1151,6 +1286,11 @@ mod tests {
         assert!(apply(&b, &me, &mut log, &req).is_err());
         assert_eq!(serde_json::to_value(&log)?, before);
         assert_eq!(log.len(), 511);
+        let c = capacity(&log, &peer)?;
+        assert_eq!(
+            (c.requests, c.can_answer, c.request_reserved),
+            (0, false, Some(2))
+        );
         let mut overcommitted: Log = serde_json::from_value(before.clone())?;
         put(
             &mut overcommitted,
@@ -1159,8 +1299,12 @@ mod tests {
             reply(&q, &peer, &key, "answer", "DB"),
         )?;
         assert_eq!(overcommitted.len(), 512);
+        let c = capacity(&overcommitted, &me)?;
+        assert_eq!((c.free, c.repairs, c.can_answer), (0, 1, false));
         let converged = apply(&a, &peer, &mut overcommitted, &sync)?;
         assert_eq!(overcommitted.len(), 513);
+        let c = capacity(&overcommitted, &me)?;
+        assert_eq!((c.free, c.repairs, c.can_answer), (0, 0, false));
         assert!(within(&overcommitted));
         assert_eq!(converged["pending"], 0);
         assert!(

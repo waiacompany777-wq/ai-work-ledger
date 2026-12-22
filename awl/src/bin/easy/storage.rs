@@ -12,6 +12,9 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Component, Path};
 
+#[path = "chat.rs"]
+mod chat;
+
 const MAX_ENTRIES: usize = 2048;
 const MAX_PACKET: usize = 16 * 1024;
 const MAX_EVENTS: usize = 775;
@@ -220,6 +223,11 @@ fn atomic(dir: &File, name: &str, bytes: &[u8], replace: bool) -> Result<()> {
             identity(&check)? == identity(&file)?,
             "temporary file changed"
         );
+        // The pending packet already occupies one entry. A concurrent
+        // publisher may have taken the last slot since the initial scan.
+        if name.ends_with(".awl") {
+            names(dir)?;
+        }
         let flags = if replace { 0 } else { RENAME_EXCL };
         if unsafe { renameatx_np(fd, source.as_ptr(), fd, target.as_ptr(), flags) } != 0 {
             return Err(io::Error::last_os_error().into());
@@ -299,14 +307,108 @@ fn load(dir: &File) -> Result<State> {
     Ok(state)
 }
 
-fn profile(root: &Path, init: bool, shared: Option<&File>) -> Result<(File, File, State)> {
+#[derive(Clone, Copy, PartialEq)]
+enum Mode {
+    LegacyInfo,
+    CreateExclusive,
+    OpenExisting,
+}
+
+fn reserved_profile(name: &[u8]) -> bool {
+    let lower = name.to_ascii_lowercase();
+    match lower.as_slice() {
+        b"awl-easy-trial" | b"awl-easy-recovery" => true,
+        name if name.starts_with(b"awl-easy-trial-") => {
+            let suffix = &name[b"awl-easy-trial-".len()..];
+            std::str::from_utf8(suffix)
+                .ok()
+                .and_then(|s| s.parse::<i64>().ok())
+                .is_some_and(|n| n >= 2 && n.to_string().as_bytes() == suffix)
+        }
+        name => name.strip_prefix(b"awl-easy-staging-").is_some_and(|id| {
+            id.len() == 36
+                && id.iter().enumerate().all(|(i, b)| match i {
+                    8 | 13 | 18 | 23 => *b == b'-',
+                    _ => b.is_ascii_hexdigit(),
+                })
+        }),
+    }
+}
+
+// Use the actual opened directory, including its filesystem spelling. Do not
+// equate an unrelated application lock or a file called "state" with a ledger.
+fn outside_profiles(opened: &File) -> Result<()> {
+    use std::ffi::OsStr;
+    use std::os::unix::fs::FileExt;
+    unsafe extern "C" {
+        fn fcntl(fd: c_int, cmd: c_int, ...) -> c_int;
+    }
+    const F_GETPATH: c_int = 50; // Darwin, MAXPATHLEN buffer
+    let mut path = [0_u8; 1024];
+    if unsafe { fcntl(opened.as_raw_fd(), F_GETPATH, path.as_mut_ptr()) } == -1 {
+        return Err(io::Error::last_os_error().into());
+    }
+    let path = Path::new(OsStr::from_bytes(CStr::from_bytes_until_nul(&path)?.to_bytes()));
+    let mut current = opened.try_clone()?;
+    for ancestor in path.ancestors() {
+        let Some(name) = ancestor.file_name() else {
+            break;
+        };
+        ensure!(!reserved_profile(name.as_bytes()), "reserved profile directory");
+        let meta = current.metadata()?;
+        if meta.mode() & 0o7777 == 0o700 {
+            let private_file = |name: &str| -> Result<Option<Metadata>> {
+                match std::fs::symlink_metadata(ancestor.join(name)) {
+                    Ok(m) if m.is_file() && m.mode() & 0o7777 == 0o600 => Ok(Some(m)),
+                    Ok(_) => Ok(None),
+                    Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+                    Err(e) => Err(e.into()),
+                }
+            };
+            if let Some(state) = private_file("state")? {
+                ensure!(private_file("lock")?.is_none(), "nested profile");
+                // A legacy helper root may have lost its lock. Recognize the
+                // envelope without decoding its keys, wallet or event data.
+                if state.len() >= 73 && state.len() <= MAX_STATE as u64 {
+                    let file = open(&current, b"state", 0)?;
+                    ensure!(identity(&file)? == (state.dev(), state.ino()), "state moved");
+                    let mut header = [0_u8; 73];
+                    file.read_exact_at(&mut header, 0)?;
+                    ensure!(
+                        !header[..64].iter().all(u8::is_ascii_hexdigit)
+                            || &header[64..] != b"\n{\"keys\":",
+                        "nested legacy profile"
+                    );
+                }
+            }
+        }
+        current = open(&current, b"..", DIRECTORY)?;
+    }
+    ensure!(identity(&directory(path)?)? == identity(opened)?, "directory moved");
+    Ok(())
+}
+
+fn profile(
+    root: &Path,
+    mode: Mode,
+    shared: Option<&File>,
+    expected: Option<&str>,
+) -> Result<(File, File, State)> {
     ensure!(root.is_absolute(), "absolute private directory required");
-    let parent = directory(root.parent().ok_or_else(|| anyhow!("invalid root"))?)?;
+    let parent_path = root.parent().ok_or_else(|| anyhow!("invalid root"))?;
+    let parent = directory(parent_path)?;
+    outside_profiles(&parent)?;
+    let init = mode != Mode::OpenExisting;
+    ensure!(
+        !init || expected.is_none(),
+        "cannot initialize a pinned profile"
+    );
     let name = root
         .file_name()
         .ok_or_else(|| anyhow!("invalid root"))?
         .as_bytes();
     let dir = match open(&parent, name, DIRECTORY) {
+        Ok(_) if mode == Mode::CreateExclusive => bail!("profile already exists"),
         Ok(dir) => dir,
         Err(e) if init && e.kind() == io::ErrorKind::NotFound => {
             if let Some(folder) = shared {
@@ -331,6 +433,7 @@ fn profile(root: &Path, init: bool, shared: Option<&File>) -> Result<(File, File
 
     // The persistent lock also distinguishes lost state from an empty new profile.
     let (lock, fresh) = match open(&dir, b"lock", 2) {
+        Ok(_) if mode == Mode::CreateExclusive => bail!("unexpected profile lock"),
         Ok(file) => (file, false),
         Err(e) if init && e.kind() == io::ErrorKind::NotFound => {
             ensure!(names(&dir)?.is_empty(), "incomplete private profile");
@@ -371,6 +474,13 @@ fn profile(root: &Path, init: bool, shared: Option<&File>) -> Result<(File, File
     } else {
         load(&dir).map_err(|_| anyhow!("private state missing or corrupt"))?
     };
+    if let Some(contact) = expected {
+        ensure!(state.keys.contact()? == contact, "profile identity changed");
+    }
+    ensure!(
+        identity(&dir)? == identity(&open(&parent, name, DIRECTORY)?)?,
+        "profile moved"
+    );
     Ok((dir, lock, state))
 }
 
@@ -458,6 +568,7 @@ fn export(dir: &File, state: &State, me: &str, id: &str, event: &Event) -> Resul
     let file = match open(dir, name.as_bytes(), 0) {
         Ok(file) => file,
         Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            ensure!(names(dir)?.len() < MAX_ENTRIES, "shared folder full");
             let bytes = state.keys.seal(&state.peer, event)?;
             ensure!(
                 !bytes.is_empty() && bytes.len() <= MAX_PACKET,
@@ -572,12 +683,17 @@ fn lan_auth(state: &State, op: &str, req: &Value) -> Result<Value> {
     }
 }
 
-fn lan_accept(state: &mut State, me: &str, encoded: &str, intake: &mut Intake) -> Result<()> {
+fn open_peer_event(state: &State, me: &str, encoded: &str) -> Result<(String, Event)> {
     let bytes = lan_packet(encoded)?;
     let event = state.keys.open(&state.peer, &bytes)?;
     let id = corelogic::id(&event.body)?;
     checked(me, &state.peer, &id, &event)?;
     ensure!(event.body.author == state.peer, "foreign packet author");
+    Ok((id, event))
+}
+
+fn lan_accept(state: &mut State, me: &str, encoded: &str, intake: &mut Intake) -> Result<()> {
+    let (id, event) = open_peer_event(state, me, encoded)?;
     let task = bank::finding_task(&event.body)?;
     intake.expire(state, me);
     receive(state, intake, id, event, task.as_deref())
@@ -730,7 +846,13 @@ fn lan_ledger(dir: &File, state: &mut State, me: &str, op: &str, req: &Value) ->
     Ok(reply)
 }
 
-fn run_lan(root: &Path, req: &Value, op: &str, fields: &[&str]) -> Result<Value> {
+fn run_lan(
+    root: &Path,
+    req: &Value,
+    op: &str,
+    fields: &[&str],
+    expected: Option<&str>,
+) -> Result<Value> {
     ensure!(
         req.as_object().map(|o| o.len()) == Some(fields.len()),
         "invalid request"
@@ -739,10 +861,13 @@ fn run_lan(root: &Path, req: &Value, op: &str, fields: &[&str]) -> Result<Value>
         field(req, key)?;
     }
     if op == "observe" {
+        let _pinned = expected
+            .map(|_| profile(root, Mode::OpenExisting, None, expected))
+            .transpose()?;
         let (minimum, _) = probe::read("00000000000000000000000000000000")?;
         return Ok(json!({"minimum": minimum}));
     }
-    let (dir, _lock, mut state) = profile(root, false, None)?;
+    let (dir, _lock, mut state) = profile(root, Mode::OpenExisting, None, expected)?;
     ensure!(!state.peer.is_empty(), "pair approval required");
     let me = state.keys.contact()?;
     let fingerprint = crypto::pair(&me, &state.peer)?;
@@ -754,14 +879,39 @@ fn run_lan(root: &Path, req: &Value, op: &str, fields: &[&str]) -> Result<Value>
         }
         _ => bail!("unknown LAN operation"),
     };
+    if reply.get("events").is_some() {
+        reply["capacity"] = json!(corelogic::capacity(&state.log, &me)?);
+    }
     reply["me"] = json!(me);
     reply["peer"] = json!(state.peer);
     reply["pair"] = json!(fingerprint);
     Ok(reply)
 }
 
-pub fn run(root: &Path, req: &Value) -> Result<Value> {
+pub fn run(root: &Path, request: &Value) -> Result<Value> {
+    if field(request, "op")? == "chat" {
+        return chat::run(root, request);
+    }
+    // Keep the pin out of the operation schema, signed bodies and LAN frames.
+    let mut stripped;
+    let (req, expected) = if request.get("expectedMe").is_some() {
+        let expected = lan_hex(request, "expectedMe", 128)?;
+        stripped = request.clone();
+        stripped
+            .as_object_mut()
+            .ok_or_else(|| anyhow!("invalid request"))?
+            .remove("expectedMe");
+        (&stripped, Some(expected))
+    } else {
+        (request, None)
+    };
     let op = field(req, "op")?;
+    if op == "coin" {
+        let _pinned = expected
+            .map(|_| profile(root, Mode::OpenExisting, None, expected))
+            .transpose()?;
+        return crate::coin::snapshot(req);
+    }
     let lan_fields: &[&str] = match op {
         "proof" => &["op", "local", "remote"],
         "verify" | "ready" => &["op", "local", "remote", "proof"],
@@ -775,10 +925,10 @@ pub fn run(root: &Path, req: &Value) -> Result<Value> {
         _ => &[],
     };
     if !lan_fields.is_empty() {
-        return run_lan(root, req, op, lan_fields);
+        return run_lan(root, req, op, lan_fields, expected);
     }
     let fields: &[&str] = match op {
-        "info" | "history" => &["op"],
+        "info" | "volume-new" | "volume-open" | "history" => &["op"],
         "preview" => &["op", "peer"],
         "pair" => &["op", "peer", "pair"],
         "sync" => &["op", "folder"],
@@ -794,11 +944,19 @@ pub fn run(root: &Path, req: &Value) -> Result<Value> {
         field(req, key)?;
     }
     let shared = if fields.contains(&"folder") {
-        Some(directory(Path::new(field(req, "folder")?))?)
+        let path = Path::new(field(req, "folder")?);
+        let dir = directory(path)?;
+        outside_profiles(&dir)?;
+        Some(dir)
     } else {
         None
     };
-    let (local, _lock, mut state) = profile(root, op == "info", shared.as_ref())?;
+    let mode = match op {
+        "volume-new" => Mode::CreateExclusive,
+        "info" if expected.is_none() => Mode::LegacyInfo,
+        _ => Mode::OpenExisting,
+    };
+    let (local, _lock, mut state) = profile(root, mode, shared.as_ref(), expected)?;
     let me = state.keys.contact()?;
     let mut reply = json!({"rejected": 0, "unsent": 0});
     let mut fingerprint = if state.peer.is_empty() {
@@ -808,7 +966,7 @@ pub fn run(root: &Path, req: &Value) -> Result<Value> {
     };
 
     match op {
-        "info" => {}
+        "info" | "volume-open" | "volume-new" => {}
         "history" => {
             ensure!(!state.peer.is_empty(), "pair approval required");
             reply = corelogic::history(&state.log, &me)?;
@@ -860,6 +1018,7 @@ pub fn run(root: &Path, req: &Value) -> Result<Value> {
             reply["unsent"] = json!(unsent);
         }
     }
+    reply["capacity"] = json!(corelogic::capacity(&state.log, &me)?);
     reply["me"] = json!(me);
     reply["peer"] = json!(state.peer);
     reply["pair"] = json!(fingerprint);
@@ -904,6 +1063,154 @@ mod tests {
     }
 
     #[test]
+    fn exclusive_creation_pinned_return_and_independent_volumes() -> Result<()> {
+        let t = Temp::new();
+        let a = t.0.join("AWL-Easy-Trial");
+        let b = t.0.join("AWL-Easy-Trial-2");
+        let new = json!({"op":"volume-new"});
+        let open = json!({"op":"volume-open"});
+        assert!(run(&a, &open).is_err() && !a.exists());
+        let legacy = run(&a, &json!({"op":"info"}))?;
+        let saved = fs::read(a.join("state"))?;
+        let pin = &legacy["me"];
+        let back = json!({"op":"volume-open","expectedMe":pin});
+        assert_eq!(run(&a, &back)?, legacy);
+        assert!(run(&a, &new).is_err());
+        assert!(run(&a.join("nested"), &new).is_err());
+        for op in ["info", "volume-new", "volume-open"] {
+            assert!(run(&b, &json!({"op":op,"expectedMe":pin})).is_err());
+            assert!(!b.exists());
+        }
+        let other = run(&b, &new)?;
+        assert_ne!(pin, &other["me"]);
+        assert_eq!(other["capacity"]["requests"], 170);
+        assert!(run(&b, &back).is_err());
+        assert!(run(&b, &new).is_err());
+        assert_eq!(fs::read(a.join("state"))?, saved);
+        let empty = t.0.join("empty");
+        fs::DirBuilder::new().mode(0o700).create(&empty)?;
+        assert!(run(&empty, &new).is_err() && run(&empty, &open).is_err());
+        assert_eq!(fs::read_dir(&empty)?.count(), 0);
+        pair(&a, &b);
+        let before = fs::read(a.join("state"))?;
+        for op in [
+            "post",
+            "direct",
+            "history",
+            "observe",
+            "info",
+            "volume-open",
+        ] {
+            let mut q = json!({"op":op, "expectedMe":other["me"]});
+            if op == "post" {
+                q["kind"] = json!("sum");
+                q["text"] = json!("1 + 2");
+            }
+            assert!(run(&a, &q).is_err());
+        }
+        for bad in [json!(null), json!(""), json!(false)] {
+            assert!(run(&a, &json!({"op":"info","expectedMe":bad})).is_err());
+        }
+        for path in [&b, &b.join("child")] {
+            fs::create_dir_all(path)?;
+            assert!(run(&a, &json!({"op":"sync","folder":path})).is_err());
+        }
+        assert_eq!(run(&a, &back)?["peer"], other["me"]);
+        assert_eq!(fs::read(a.join("state"))?, before);
+        fs::rename(a.join("state"), t.0.join("saved"))?;
+        assert!(run(&a, &back).is_err() && !a.join("state").exists());
+        Ok(())
+    }
+
+    #[test]
+    fn pinned_brief_hold_once_and_wallet_stays_in_original_volume() -> Result<()> {
+        let t = Temp::new();
+        let a = t.0.join("AWL-Easy-Trial");
+        let b = t.0.join("remote");
+        let next = t.0.join("AWL-Easy-Trial-2");
+        pair(&a, &b);
+        let me = run(&a, &json!({"op":"volume-open"}))?["me"].clone();
+        let peer = run(&b, &json!({"op":"info"}))?["me"].clone();
+        let wallet = run(&a, &json!({"op":"trial","command":"payer","expectedMe":me}))?;
+        assert_eq!(wallet["bank"]["role"], "payer");
+
+        let text = "AB|3|업무|A:-:이전|B:-:확인|C:-:참고|D:A:최신";
+        let post = run(
+            &b,
+            &json!({"op":"post","expectedMe":peer,"kind":"brief-v1","text":text}),
+        )?;
+        let id = &post["jobs"][0]["id"];
+        let packet = run(&b, &json!({"op":"wrap","id":id,"expectedMe":peer}))?;
+        let received = run(
+            &a,
+            &json!({"op":"accept","expectedMe":me,"packet":packet["packet"]}),
+        )?;
+        assert_eq!(received["jobs"][0]["text"], text);
+        let before = fs::read(a.join("state"))?;
+        let reply = |answer: &str| json!({"op":"reply","id":id,"answer":answer,"expectedMe":me});
+        for error in ["", "unsupportedLanguageOrLocale", "refusal", "timeout"] {
+            assert!(run(&a, &reply(error)).is_err());
+            assert_eq!(fs::read(a.join("state"))?, before);
+        }
+        let held = run(&a, &reply("HOLD"))?;
+        assert_eq!(held["jobs"][0]["status"], "unverified");
+        assert_eq!(held["jobs"][0]["answer"], "HOLD");
+        assert_eq!(held["jobs"][0]["text"], text);
+        assert_eq!(
+            held["events"].as_u64(),
+            received["events"].as_u64().map(|v| v + 1)
+        );
+        assert_eq!(
+            held["outbox"].as_array().unwrap().len(),
+            received["outbox"].as_array().unwrap().len() + 1
+        );
+        let saved = fs::read(a.join("state"))?;
+        assert!(run(&a, &reply("HOLD")).is_err());
+        let other = run(&next, &json!({"op":"volume-new"}))?;
+        assert_ne!(other["me"], me);
+        assert_eq!(other["peer"], "");
+        assert_eq!(other["capacity"]["events"], 0);
+        let (_, lock, empty) = profile(&next, Mode::OpenExisting, None, None)?;
+        assert!(empty.trial_secret.is_none());
+        drop(lock);
+        run(&a, &json!({"op":"volume-open","expectedMe":me}))?;
+        let history = run(&a, &json!({"op":"history","expectedMe":me}))?;
+        assert_eq!(history["bank"], held["bank"]);
+        assert_eq!(history["jobs"], held["jobs"]);
+        assert_eq!(fs::read(a.join("state"))?, saved);
+        Ok(())
+    }
+
+    #[test]
+    fn folder_last_slot_and_unsent_without_replacement() -> Result<()> {
+        let t = Temp::new();
+        let a = t.0.join("a");
+        let b = t.0.join("b");
+        pair(&a, &b);
+        let folder = t.0.join("shared");
+        fs::create_dir(&folder)?;
+        for n in 0..MAX_ENTRIES - 1 {
+            File::create(folder.join(n.to_string()))?;
+        }
+        let send = json!({"op":"send","folder":folder,"kind":"sum","text":"13 + -2"});
+        let first = run(&a, &send)?;
+        assert_eq!(first["unsent"], 0);
+        let path = folder.join(format!("{}.awl", first["jobs"][0]["id"].as_str().unwrap()));
+        let bytes = fs::read(&path)?;
+        let second = run(&a, &send)?;
+        assert_eq!(second["unsent"], 1);
+        assert_eq!(second["events"], 2);
+        assert_eq!(second["capacity"]["free"], 506);
+        assert_eq!(fs::read_dir(&folder)?.count(), MAX_ENTRIES);
+        assert_eq!(fs::read(path)?, bytes);
+        let state = fs::read(a.join("state"))?;
+        File::create(folder.join("overflow"))?;
+        assert!(run(&a, &send).is_err());
+        assert_eq!(fs::read(a.join("state"))?, state);
+        Ok(())
+    }
+
+    #[test]
     fn corruption_and_loss_do_not_reset_identity() {
         let t = Temp::new();
         let root = t.0.join("private");
@@ -932,6 +1239,44 @@ mod tests {
         let lock = File::open(a.join("lock")).unwrap();
         lock.try_lock().unwrap();
         assert!(run(&a, &json!({"op":"info"})).is_err());
+    }
+
+    #[test]
+    fn outside_profiles_distinguishes_ordinary_parents_and_real_profiles() -> Result<()> {
+        use std::os::unix::fs::PermissionsExt;
+        let t = Temp::new();
+        let a = t.0.join("local");
+        let b = t.0.join("legacy");
+        pair(&a, &b);
+        for (name, file) in [("AWL-Easy-Trial-backup", "state"), ("AWL-Easy-Trial-01", "lock")] {
+            let parent = t.0.join(name);
+            fs::DirBuilder::new().mode(0o700).create(&parent)?;
+            let foreign = parent.join(file);
+            fs::write(&foreign, [b'x'; 128])?;
+            fs::set_permissions(&foreign, fs::Permissions::from_mode(0o600))?;
+            let share = parent.join("share");
+            fs::create_dir(&share)?;
+            run(&a, &json!({"op":"sync","folder":share}))?;
+            run(&parent.join("local"), &json!({"op":"volume-new"}))?;
+            assert_eq!(fs::read(foreign)?, vec![b'x'; 128]);
+        }
+        for name in [
+            "AWL-Easy-Trial", "awl-easy-trial-2", "AWL-Easy-Recovery",
+            "AWL-Easy-Staging-12345678-1234-1234-1234-123456789abc",
+        ] {
+            let child = t.0.join(name).join("share");
+            fs::create_dir_all(&child)?;
+            assert!(run(&a, &json!({"op":"sync","folder":child})).is_err());
+            assert!(run(&child.join("local"), &json!({"op":"volume-new"})).is_err());
+        }
+        let nested = b.join("share");
+        fs::create_dir(&nested)?;
+        let before = fs::read(b.join("state"))?;
+        assert!(run(&a, &json!({"op":"sync","folder":nested})).is_err());
+        fs::rename(b.join("lock"), t.0.join("saved-lock"))?;
+        assert!(run(&a, &json!({"op":"sync","folder":nested})).is_err());
+        assert_eq!(fs::read(b.join("state"))?, before);
+        Ok(())
     }
 
     #[test]
@@ -1245,7 +1590,7 @@ mod lan_tests {
 
         let to = field(&a.call(json!({"op":"history"}))["bank"], "to");
         let id = {
-            let (dir, _lock, mut state) = profile(&a.0, false, None)?;
+            let (dir, _lock, mut state) = profile(&a.0, Mode::OpenExisting, None, None)?;
             let before = state.log.clone();
             bank::process_at(
                 &state.keys,
@@ -1269,7 +1614,7 @@ mod lan_tests {
 
         b.accept(&a.wrap(&id));
         let finding = {
-            let (dir, _lock, mut state) = profile(&b.0, false, None)?;
+            let (dir, _lock, mut state) = profile(&b.0, Mode::OpenExisting, None, None)?;
             let before = state.log.clone();
             let now = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)?
@@ -1307,7 +1652,7 @@ mod lan_tests {
         assert_eq!(only_job(&received)["mine"], false);
 
         let before = {
-            let (_dir, _lock, state) = profile(&a.0, false, None)?;
+            let (_dir, _lock, state) = profile(&a.0, Mode::OpenExisting, None, None)?;
             assert!(state.log.contains_key(&added[0]));
             assert!(!state.log.contains_key(&finding));
             encode(&state)?
@@ -1339,7 +1684,7 @@ mod lan_tests {
         let reopened = a.direct();
         assert_eq!(reopened["bank"]["count"], 0);
         assert_eq!(only_job(&reopened)["text"], "6 + 4");
-        let (_dir, _lock, state) = profile(&a.0, false, None)?;
+        let (_dir, _lock, state) = profile(&a.0, Mode::OpenExisting, None, None)?;
         assert!(!state.log.contains_key(&finding));
         assert_eq!(encode(&state)?, before);
         Ok(())

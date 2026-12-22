@@ -43,13 +43,41 @@ const MAX_REQUEST: usize = 16 * 1024;
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 fn read_request(reader: impl Read) -> Result<Value> {
+    use serde::de::{Deserializer, Error, MapAccess, Visitor};
+
+    // Detect chat before duplicate keys are lost. A second "op" must not
+    // turn a chat request into a LAN op. Preserve legacy parsing otherwise.
+    struct Request;
+    impl<'de> Visitor<'de> for Request {
+        type Value = Value;
+
+        fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str("a request object")
+        }
+
+        fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Value, M::Error> {
+            let mut fields = serde_json::Map::new();
+            let mut chat = false;
+            let mut duplicate = false;
+            while let Some((key, value)) = map.next_entry::<String, Value>()? {
+                chat |= key == "op" && value == "chat";
+                duplicate |= fields.insert(key, value).is_some();
+            }
+            if chat && duplicate {
+                return Err(M::Error::custom("duplicate chat request field"));
+            }
+            Ok(Value::Object(fields))
+        }
+    }
+
     let mut bytes = Vec::new();
     reader
         .take((MAX_REQUEST + 1) as u64)
         .read_to_end(&mut bytes)?;
     ensure!(bytes.len() <= MAX_REQUEST, "request too large");
-    let request: Value = serde_json::from_slice(&bytes)?;
-    ensure!(request.is_object(), "expected request object");
+    let mut decoder = serde_json::Deserializer::from_slice(&bytes);
+    let request = decoder.deserialize_map(Request)?;
+    decoder.end()?;
     Ok(request)
 }
 
@@ -88,11 +116,7 @@ fn execute() -> Result<Vec<u8>> {
     ensure!(args.next().is_none(), "unexpected argument");
     let request = read_request(io::stdin().lock())?;
     check_root(&root, &request)?;
-    let response = if request.get("op").and_then(Value::as_str) == Some("coin") {
-        coin::snapshot(&request)?
-    } else {
-        storage::run(&root, &request)?
-    };
+    let response = storage::run(&root, &request)?;
     Ok(serde_json::to_vec(&response)?)
 }
 
@@ -287,6 +311,13 @@ mod tests {
         input.push(b' ');
         assert!(read_request(&input[..]).is_err());
         assert!(read_request(&b"{}{}"[..]).is_err());
+        assert!(read_request(&br#"{"op":"chat","op":"info"}"#[..]).is_err());
+        assert!(read_request(&br#"{"op":"info","op":"chat"}"#[..]).is_err());
+        assert!(read_request(&br#"{"op":"chat","slot":"x","sl\u006ft":"y"}"#[..]).is_err());
+        assert_eq!(
+            read_request(&br#"{"op":"info","op":"volume-open"}"#[..])?,
+            json!({"op":"volume-open"})
+        );
         assert!(read_request(&b"[]"[..]).is_err());
         assert!(read_request(&b""[..]).is_err());
         Ok(())
